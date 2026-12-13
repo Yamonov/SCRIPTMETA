@@ -20,7 +20,11 @@
 
 [スクリプト本体と配布先の記述例](SCRIPTMETA.md#配布先の記述例)では、1 本の JSX とその配布情報を対にして示しています。
 
+## SCRIPTMETAKit 2.1.3 での変更
+
+スクリプト本体と配布先の記述形式は SCRIPTMETA 2.1 のままです。既存のメタデータを書き換える必要はありません。アプリ開発者向けの[実装ガイド](SCRIPTMETA_AI_IMPLEMENTATION_GUIDE.md)に、更新確認の進捗をまとめる方法、フォルダごとのキャッシュの扱い、初回バックアップの復元方法を追加しました。
+
 ## 版を指定して読む
 
-- [SCRIPTMETA 2.1 記述ガイドと配布先の記述例](SCRIPTMETA.md) は、公開版 [SCRIPTMETAKit 2.1.1](https://github.com/Yamonov/SCRIPTMETAKit/tree/2.1.1) に収録された記述ガイドを掲載しています。
+- [SCRIPTMETA 2.1 記述ガイドと配布先の記述例](SCRIPTMETA.md) は、[SCRIPTMETAKit 2.1.3](https://github.com/Yamonov/SCRIPTMETAKit/tree/2.1.3) の記述ガイドに配布先の例を加えたものです。
 - 旧版の動作を調べる場合は [v1.4 仕様](legacy/1.4/SCRIPTMETA.md) と [v1.4 実装ガイド](legacy/1.4/SCRIPTMETA_AI_IMPLEMENTATION_GUIDE.md) を参照してください。

@@ -1,8 +1,8 @@
 # SCRIPTMETA 2.1 記述ガイド
 
-[公開中の記述ガイド](https://github.com/Yamonov/SCRIPTMETAKit/blob/main/docs/MetadataAuthoring.md) · [収録元の SCRIPTMETAKit 2.1.1](https://github.com/Yamonov/SCRIPTMETAKit/blob/2.1.1/docs/MetadataAuthoring.md) · [配布先の記述例](#配布先の記述例)
+[公開中の記述ガイド](https://github.com/Yamonov/SCRIPTMETAKit/blob/main/docs/MetadataAuthoring.md) · [収録元の SCRIPTMETAKit 2.1.3](https://github.com/Yamonov/SCRIPTMETAKit/blob/2.1.3/docs/MetadataAuthoring.md) · [配布先の記述例](#配布先の記述例)
 
-この文書は、スクリプトの作成者と、作成・編集を行うAIのための記述仕様です。SCRIPTMETAKit 2.1.0を対象とします。
+この文書は、スクリプトの作成者と、作成・編集を行うAIのための記述仕様です。SCRIPTMETAKit 2.1.0から2.1.3まで、ここで説明する記述形式は共通です。
 
 ## 記述する場所と基本形
 
@@ -40,7 +40,7 @@ SCRIPTMETA-END
 | `Tags` | 任意。他項目の必須条件とは独立 |
 | `X-作成者ID-項目名` | 任意。作成者が管理用に定義する共通項目 |
 
-`Min-Target-Version`、`Meta-URL`、`Release-Date`、`Edit-Password-SHA256` 等の条件は [メタ項目の必須条件と関係](https://github.com/Yamonov/SCRIPTMETAKit/blob/2.1.1/docs/MetadataFieldRules.md) に従います。編集パスワードのハッシュはKitのAPIで生成します。
+`Min-Target-Version`、`Meta-URL`、`Release-Date`、`Edit-Password-SHA256` 等の条件は [メタ項目の必須条件と関係](https://github.com/Yamonov/SCRIPTMETAKit/blob/2.1.3/docs/MetadataFieldRules.md) に従います。編集パスワードのハッシュはKitのAPIで生成します。
 
 ## Name・Author・Descriptionの多言語記述
 
@@ -94,7 +94,7 @@ SCRIPTMETA-END
 
 同じ言語のName・Authorが複数ある場合は半角スペースで接続し、同じ言語のDescriptionが複数ある場合は空行で接続します。同じ内容も接続します。新規作成では、各言語の内容を一つにまとめて記述します。
 
-空の追加言語を残す場合は、`Name[fr]=` のような宣言を使えます。言語の変更・解除はKitの [多言語編集API](https://github.com/Yamonov/SCRIPTMETAKit/blob/2.1.1/docs/LocalizationEditingAPI.md) を利用できます。最後の言語を解除する場合は内容を素のキーに移し、言語付きキーとMeta-Default-languageを取り除きます。
+空の追加言語を残す場合は、`Name[fr]=` のような宣言を使えます。言語の変更・解除はKitの [多言語編集API](https://github.com/Yamonov/SCRIPTMETAKit/blob/2.1.3/docs/LocalizationEditingAPI.md) を利用できます。最後の言語を解除する場合は内容を素のキーに移し、言語付きキーとMeta-Default-languageを取り除きます。
 
 ## 分類用のTags
 
@@ -143,7 +143,7 @@ Description-END
 
 アプリ側の取得指定は、省略・空配列ならX値を保持せず、完全なキー名の配列なら指定分だけ、`["X-"]` なら全Xタグを取得します。ファイルに書くキーには作成者IDと項目名を含めます。編集時は取得対象外のXタグや未知項目も保全します。
 
-詳細とAPI使用例は [独自拡張タグ仕様](https://github.com/Yamonov/SCRIPTMETAKit/blob/2.1.1/docs/CustomMetadataFields.md) を参照してください。
+詳細とAPI使用例は [独自拡張タグ仕様](https://github.com/Yamonov/SCRIPTMETAKit/blob/2.1.3/docs/CustomMetadataFields.md) を参照してください。
 
 ## AppleScriptの記述例
 
