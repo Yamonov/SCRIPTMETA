@@ -1,501 +1,215 @@
-# SCRIPTMETA v1.4 仕様
+# SCRIPTMETA 2.1 記述ガイド
 
-## 1. 目的
+[公開中の記述ガイド](https://github.com/Yamonov/SCRIPTMETAKit/blob/main/docs/MetadataAuthoring.md) · [収録元の SCRIPTMETAKit 2.1.1](https://github.com/Yamonov/SCRIPTMETAKit/blob/2.1.1/docs/MetadataAuthoring.md) · [配布先の記述例](#配布先の記述例)
 
-**SCRIPTMETA** は、スクリプト本体や配布ページに書ける軽量なメタデータ形式です。
+この文書は、スクリプトの作成者と、作成・編集を行うAIのための記述仕様です。SCRIPTMETAKit 2.1.0を対象とします。
 
-主な用途は次の2つです。
+## 記述する場所と基本形
 
-- スクリプトの更新確認
-- ローカルのスクリプト一覧で説明文などを表示すること
+メタデータはスクリプト先頭付近のコメント内に置きます。Kitの通常設定は先頭128 KiBまでを読むため、その範囲内にメタデータ全体を収めます。JavaScript／JSXでは `/* ... */`、AppleScriptでは `(* ... *)` のコメントを使います。
 
-Adobe アプリ用の jsx などのスクリプトは、配布ページと手元のスクリプトの結びつきが弱く、配布後に不具合修正や更新があっても利用者が気づきにくいことがあります。SCRIPTMETA は、スクリプト本体に識別子、バージョン、参照先を埋め込み、クライアント側で更新を検知できるようにします。
+ブロック境界と項目名は、以下の例の表記を使います。区切りには半角 `=` と半角カンマを使い、通常の項目は1行に一つ記述します。メタデータの値や説明にも、コメントの終了記号を直接埋め込まないようにします。Kitの保存APIは通常の本文をコメントに安全な表記へ調整し、X値については後述の保存エラー条件を適用します。
 
-SCRIPTMETA は **自動ダウンロードや自動インストールを目的としません**。更新検知後の取得と導入は、利用者が配布ページを確認して手動で行います。
-
-## 2. 2つの使い方
-
-SCRIPTMETA v1.4 では、用途を分かりやすくするために次の2つを定義します。
-
-- **Update Profile**
-- **Local Subset**
-
-どちらも script 側では同じタグを使います。
-
-```text
-SCRIPTMETA-BEGIN
-...
-SCRIPTMETA-END
-```
-
-別タグを増やすわけではありません。必須項目と用途が違います。
-
-## 3. Update Profile
-
-Update Profile は、更新確認に使う正式な構成です。
-
-### 3.1 script 側
-
-必須項目:
-
-- `Script-ID`
-- `Version`
-- `Meta-URL`
-
-推奨項目:
-
-- `Description`
-- `Target-App`
-- `Name`
-- `Author`
-
-任意項目:
-
-- `Edit-Password-SHA256`
-
-条件付き必須項目:
-
-- `Edit-Password-SHA256` を使う場合は `Author`
-
-例:jsxコードの先頭にブロックコメントで挿入した例
-
-```text
+```jsx
 /*
 SCRIPTMETA-BEGIN
-Script-ID=com.yamadataro.Photoshop_InDesign_Crop
-Name=Photoshop InDesign Crop
-Author=Yamada Taro
-Target-App=Photoshop
-Version=1.2
-Meta-URL=https://gist.github.com/yamadataro/d06d117b..........
+Script-ID=org.example.export-images
+Name=選択した画像を書き出す
+Version=1.0.0
+Author=Example Team
+Target-App=Illustrator
+Tags=image,export,画像
 Description-BEGIN
-Photoshopで実行すると、InDesign上に配置した画像のフレーム枠に合わせて画像サイズを変更します。
-正立のみ対応し、回転した画像には非対応です。
+選択した画像を書き出します。
 Description-END
 SCRIPTMETA-END
 */
 ```
 
-説明:
+説明が不明な場合は、既存の空欄・省略を保ちます。作者名・ID・URL等には依頼者が指定した情報を使います。既存ファイルを編集する際は、スクリプト本体、未知の項目、依頼対象外の翻訳を保全します。
 
-- `Script-ID` は全配布者の中で一意になることを強く目指してください。
-- `Version` は手元のスクリプトと配布ページ側の最新版を比較するために使います。
-- `Meta-URL` は最初に参照する SCRIPTMETA 情報ページです。
-- `Description` はクライアント側で説明表示に使えます。Update Profile でも記載を推奨します。
-- `Target-App` は Illustrator、Photoshop、InDesign などの対象アプリを示すために使えます。
-- `Name` はクライアント側で表示名として使えます。省略した場合はファイル名など、クライアント側の通常表示名を使います。
-- `Author` は作者名です。Update Profile では記載を推奨します。
-- `Edit-Password-SHA256` は対応する編集UIで編集前の確認に使う任意項目です。
+| 項目 | 記述条件 |
+| --- | --- |
+| `Script-ID` | 必須。空白だけの値は不可。スクリプトを識別する安定した値を指定する |
+| 素の `Name` | 新規作成では内容を表す名前を記述する。多言語形式では必須。従来形式の保存では互換性のため省略可能 |
+| 素の `Author` | 任意。編集パスワードを指定する場合は必須 |
+| `Version` | 任意。スクリプト自身のバージョン。例 `1.0.0` |
+| `Target-App` | 任意。対象アプリ名。例 `Illustrator` |
+| `Description-BEGIN`／`Description-END` | 任意。複数行の説明を囲む。空の説明も許可する |
+| `Meta-Default-language` | 通常形式では任意。多言語形式では必須 |
+| `Tags` | 任意。他項目の必須条件とは独立 |
+| `X-作成者ID-項目名` | 任意。作成者が管理用に定義する共通項目 |
 
-### 3.2 配布ページ側
+`Min-Target-Version`、`Meta-URL`、`Release-Date`、`Edit-Password-SHA256` 等の条件は [メタ項目の必須条件と関係](https://github.com/Yamonov/SCRIPTMETAKit/blob/2.1.1/docs/MetadataFieldRules.md) に従います。編集パスワードのハッシュはKitのAPIで生成します。
 
-配布ページ側は、script 側と別の専用タグを使います。
+## Name・Author・Descriptionの多言語記述
 
-```text
-SCRIPTMETA-DIST-BEGIN
-...
-SCRIPTMETA-DIST-END
-```
+多言語化できるのはName・Author・Descriptionの3項目です。言語コードはKitが検証するBCP 47を使います。日本語は `ja`、英語は `en`、フランス語は `fr` です。地域を含む例は `ja-JP`、`en-US` です。
 
-必須項目:
+`Meta-Default-language` は素のName・Authorと既定の説明の言語を示します。素のNameは必ず一つ記述します。追加のNameとAuthorには `Name[en]`、`Author[en]` のような言語付きキーを使います。
 
-- 共通: `Script-ID`
-- 最新版をこのページで直接示す場合: `Version`
-- 別ページへ案内する場合: `Latest-URL`
+Descriptionは一つの `Description-BEGIN`／`Description-END` 内で言語を分けます。行頭の `[ja]` 等から、次の有効な言語ラベルの行頭、またはDescription-ENDまでがその言語の本文です。ラベル直後に本文を続けても、次の行から本文を書いても構いません。
 
-`Version` と `Latest-URL` の両方を記載しても構いません。その場合は `Latest-URL` を優先します。旧版ページで `Version` を残しても動作しますが、非推奨です。
-
-`Latest-URL` は、次に参照すべき SCRIPTMETA 情報ページの URL です。配布ファイルそのものの URL ではありません。
-
-配布ページ側では、更新確認に使う `Script-ID`、`Version`、`Latest-URL`、`Latest-Page-URL` だけを記述対象にします。`Name`、`Author`、`Description`、`Target-App`、`Min-Target-Version`、`Release-Date`、`Edit-Password-SHA256` は配布ページ側では解釈しません。
-
-最新版ページの例:
-
-```text
-SCRIPTMETA-DIST-BEGIN
-Script-ID=com.yamadataro.Photoshop_InDesign_Crop
-Version=1.2
-SCRIPTMETA-DIST-END
-```
-
-旧版ページから最新版ページへ案内する例:
-
-```text
-SCRIPTMETA-DIST-BEGIN
-Script-ID=com.yamadataro.Photoshop_InDesign_Crop
-Latest-URL=https://gist.github.com/yamadataro/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-SCRIPTMETA-DIST-END
-```
-
-配布ページ側の1つのブロックには、複数のスクリプト情報を記述できます。
-
-```text
-SCRIPTMETA-DIST-BEGIN
-
-Script-ID=com.yamadataro.Photoshop_InDesign_Crop
-Version=1.2
-
-Script-ID=com.yamadataro.Photoshop_InDesign_Resize
-Version=1.5.2
-
-SCRIPTMETA-DIST-END
-```
-
-ルール:
-
-- `Script-ID` はレコードの先頭に置きます。
-- 次の `Script-ID` までを同一レコードと見なします。
-- 配布ページ側の `Description` は無視します。
-
-## 4. Local Subset
-
-Local Subset は、ローカルのスクリプト一覧で説明文などを使うための緩い構成です。
-
-主な目的は、更新確認ではなく、ローカル開発中や個人利用のスクリプトに説明を付けることです。
-
-必須項目:
-
-- `Script-ID`
-
-推奨項目:
-
-- `Description`
-- `Version`
-- `Target-App`
-- `Name`
-
-任意項目:
-
-- `Author`
-- `Edit-Password-SHA256`
-
-条件付き必須項目:
-
-- `Edit-Password-SHA256` を使う場合は `Author`
-
-書かない項目:
-
-- `Meta-URL`
-
-Local Subset に `Meta-URL` は書かないでください。Local Subset は更新確認対象ではないため、`Meta-URL` を書いても意味が曖昧になります。`Version` と `Meta-URL` が揃うと、ソフトウェアが更新先を見に行く場合があります。更新確認したい場合は Update Profile に移行してください。
-
-例:
-
-```text
+```jsx
 /*
 SCRIPTMETA-BEGIN
-Script-ID=com.yamadataro.superFrameFitPlus
-Name=Super Frame Fit Plus
-Target-App=InDesign
-Version=0.1
+Script-ID=org.example.export-selection
+Meta-Default-language=ja
+Name=選択した画像を書き出す
+Name[en]=Export Selected Images
+Name[fr]=Exporter les images sélectionnées
+Author=例示チーム
+Author[en]=Example Team
+Version=1.0.0
+Target-App=Illustrator
+Tags=image,画像,
+export
+Tags=image,batch
+X-org.example-Group=Production Tools
+X-org.example-Order=0020
+X-org.example-URL=https://example.com/my%20scripts?Name=Export&Version=1.0
+X-org.example-Note=
 Description-BEGIN
-選択中のフレームに合わせて画像を調整します。
-ローカル開発中のスクリプトです。
-
-Descriptionブロック内のDescription-BEGINはタグではなく本文として扱われます。
-BEGIN-END間は、前後の空白を除いた行全体がDescription-ENDの場合だけ閉じタグとして扱い、それ以外は改行も含めた説明文として扱われます。
-■Description-END　は閉じタグと見なしません。後のタグの詳細説明も参照してください。
+[ja]選択した画像を書き出します。
+保存先を指定してください。
+\[en\] という表記を本文に表示できます。
+[en]
+Exports the selected images.
+Choose an output folder.
+[fr]
+Exporte les images sélectionnées.
+Choisissez un dossier de destination.
 Description-END
 SCRIPTMETA-END
 */
 ```
 
-`Description` がない Local Subset も有効です。ただし、説明表示の用途では情報が出ません。ローカルで使う場合も `Description` の記載を推奨します。
+この例のTagsは `image`、`画像`、`export`、`batch` の順になります。`image` は重複を除きます。XタグのOrderは文字列 `0020` として返ります。
 
-### 4.1 Local Subset から Update Profile への移行
+既定言語の最初のDescriptionラベルは省略でき、その前の本文は既定言語に属します。明示的なラベルを使うと、言語の境界が分かりやすくなります。
 
-Local Subset から Update Profile へ移行する場合は、基本的には同じ `Script-ID` のまま、Update Profile で必要な項目を追加します。
+有効な `Meta-Default-language` があるローカライズされた本文では、文字としての `[`、`]`、バックスラッシュをそれぞれ `\[`、`\]`、`\\` で表せます。行頭に文字としての `[en]` を置く例は `\[en\]` です。この例のように `[ja]` 等の有効な言語ラベルを使う本文でエスケープを適用します。
+
+有効な `Meta-Default-language` がないDescriptionは全文を通常の本文として扱います。先頭に `[en]` があっても本文の文字です。バックスラッシュもそのまま保持します。有効な言語ラベルが一つもない本文も、通常の既定本文として扱います。
+
+同じ言語のName・Authorが複数ある場合は半角スペースで接続し、同じ言語のDescriptionが複数ある場合は空行で接続します。同じ内容も接続します。新規作成では、各言語の内容を一つにまとめて記述します。
+
+空の追加言語を残す場合は、`Name[fr]=` のような宣言を使えます。言語の変更・解除はKitの [多言語編集API](https://github.com/Yamonov/SCRIPTMETAKit/blob/2.1.1/docs/LocalizationEditingAPI.md) を利用できます。最後の言語を解除する場合は内容を素のキーに移し、言語付きキーとMeta-Default-languageを取り除きます。
+
+## 分類用のTags
+
+- タグの区切りは半角カンマです。カンマ前後の空白を除き、タグ内部の空白を保持します。
+- Tagsは全言語に共通です。日本語と英語の語を併記して構いません。
+- Tagsが複数あれば記載順に結合し、完全に同じ文字列の重複を除きます。`image` と `Image` は別の値です。
+- 空の要素は無視します。末尾のカンマは空のタグを作りません。
+- 行末がカンマの場合は、続く行にもタグを記述できます。通常項目・独自項目・ブロック境界でその継続が終わります。
+- `Name=Example`、`Name[en]=Example`、`client:print`、`Description-END` 等、項目やブロック境界と区別できない値は禁止です。
+- Description本文内の `Tags=...` は説明の文字として扱います。
+
+## 管理用のXタグ
+
+形式は `X-作成者ID-項目名=値` です。作成者IDにはASCII英数字とドットを使います。小文字を標準表記とし、先頭・末尾のドット、連続するドットは禁止します。作成者ID中の記号はドットだけです。項目名にはASCII英数字とハイフンを使い、先頭・末尾を英数字にします。
+
+例えば `X-org.example-Review-Status=Approved` と書けます。キーの照合は大文字・小文字を区別しません。
+
+値は1行の文字列です。前後の空白を除き、内部の空白を保持します。空欄も許可します。`:`、`=`、カンマを値に使えます。同じキーの複数記述は記載順の配列になり、同じ値の重複も保持します。
+
+引用符は値の文字として保持します。`X-org.example-Group="Production Tools"` の値には引用符も含まれます。通常は `X-org.example-Group=Production Tools` と記述すれば十分です。
+
+URLはエンコード済みの形で記述し、スペースは `%20` とします。KitはURLを自動的に開いたり、値をデコードしたりせず、文字列として返します。
+
+次の記述は不適です。値の途中の空白に続く既存項目記法は、旧1.xで通常項目に誤読されるため禁止します。タブ等の空白、`Name :` のような区切り前の空白、大文字・小文字の違いも判定対象です。
 
 ```text
-Version=1.0
-Meta-URL=https://gist.github.com/yamadataro/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+X-org.example-Note=説明 Name=OtherName
+X-org.example-Note="説明 Name=OtherName"
+X-org.example-Note='説明 Name=OtherName'
 ```
 
-Local Subset で仮の `Script-ID` を使っていた場合は、公開時に変更しても構いません。ただし、将来の移行を考えるなら、最初から公開しても困らない `Script-ID` にしておくことを推奨します。
+検査対象の既存キーは `Script-ID`、`Version`、`Description`、`Target-App`、`Min-Target-Version`、`Meta-URL`、`Latest-URL`、`Latest-Version`、`Latest-Page-URL`、`Name`、`Author`、`Release-Date`、`Edit-Password-SHA256` です。
 
-## 5. Script-ID
-
-`Script-ID` はスクリプトを識別する ID です。Update Profile でも Local Subset でも必須です。
-
-全配布者の中で一意になることを強く目指してください。逆ドメイン記法に近い形式を推奨します。
-
-Local Subset でも、将来 Update Profile へ移行できるように、最初から一意性を意識した ID にしてください。
-
-例:
+キーと値には、次の6種類の予約境界文字列を含めてはいけません。大文字・小文字を区別せず、部分一致でも禁止します。URLや引用符内にも適用します。
 
 ```text
-Script-ID=com.yamadataro.Photoshop_InDesign_Crop
-Script-ID=com.yamadataro.Photoshop_InDesign_Crop_ForPrint
-Script-ID=com.yamadataro.Photoshop_InDesign_Crop_2
-```
-
-考え方:
-
-保持しているドメインが「taro.co.jp」なら、「jp.co.taro.UniqueScriptname」
-となります。
-
-```text
-com.自分の名前のローマ字表記スペース無し.スクリプトファイル名
-```
-
-必要なら末尾に連番や用途名を付け、必ず一意になるようにしてください。
-
-使用可能文字の目安:
-
-- `A-Z`
-- `a-z`
-- `0-9`
-- `.`
-- `_`
-- `-`
-
-### 5.1 Name
-
-`Name` は、スクリプトの表示名です。Update Profile と Local Subset のどちらでも任意で使えます。
-
-`Name` は人に見せるための名前で、スクリプトの識別には使いません。識別には必ず `Script-ID` を使います。
-
-例:
-
-```text
-Name=Super Frame Fit Plus
-```
-
-クライアントは、説明表示や設定画面で `Name` を表示できます。`Name` がない場合は、ファイル名など既存の表示名を使います。
-
-### 5.2 Author
-
-`Author` は、スクリプトの作者名です。
-
-Update Profile では記載を推奨します。Local Subset では任意です。
-
-`Edit-Password-SHA256` を書く場合は、Update Profile と Local Subset のどちらでも `Author` を必須とします。編集ロックを誰が設定したか分からない状態を避けるためです。
-
-例:
-
-```text
-Author=Yamada Taro
-```
-
-`Author` は1行のテキストとして扱います。スクリプトの識別には使わず、識別には必ず `Script-ID` を使います。
-
-### 5.3 Edit-Password-SHA256
-
-`Edit-Password-SHA256` は、対応する SCRIPTMETA 編集UIで、編集前にパスワード確認を行うための任意タグです。
-
-書式:
-
-```text
-Edit-Password-SHA256=<salt>:<sha256>
-```
-
-`sha256` は、次の文字列を UTF-8 として SHA-256 にした64桁の小文字16進文字列です。
-
-```text
-salt + ":" + password
-```
-
-例:
-
-```text
-Author=Yamada Taro
-Edit-Password-SHA256=salt123:41eb6f7f12752e69bb7c7a847624085953d719537fe558f7ce0105061f543a8d
-```
-
-ルール:
-
-- `salt` は空でない ASCII 文字列を推奨します。
-- `sha256` は64桁の16進文字列です。
-- パスワードそのものは書かないでください。
-- `Edit-Password-SHA256` を書く場合は、同じブロック内に `Author` も書いてください。
-- 対応する編集UIは、`Edit-Password-SHA256` がある場合、編集画面を開く前にパスワード入力を求めることができます。
-- パスワードが一致しない場合や入力をキャンセルした場合、編集画面を開かないことを推奨します。
-
-注意:
-
-SCRIPTMETA はプレーンテキストです。`Edit-Password-SHA256` は、本当の改ざん防止や作者証明ではありません。エディタで直接ファイルを開けば、タグを削除したり変更したりできます。このタグは、SCRIPTMETA 対応編集UIの中で、作者用の編集を不用意に行わないための制限として扱います。
-
-`Edit-Password-SHA256` は、更新確認、配布元の正当性判定、自動ダウンロード、自動インストールには使いません。
-
-## 6. Description
-
-`Description` は、スクリプトの説明文を複数行で記述するためのブロックです。
-
-script 側で使います。Update Profile と Local Subset のどちらでも記載を推奨します。
-
-書式:
-
-```text
+SCRIPTMETA-BEGIN
+SCRIPTMETA-END
+SCRIPTMETA-DIST-BEGIN
+SCRIPTMETA-DIST-END
 Description-BEGIN
-ここに説明文
-複数行可
 Description-END
 ```
 
-ルール:
+コメント内へ保存する際には、その言語のコメント記号にも注意します。JavaScript／JSXのX値に `*/`、AppleScriptのX値に `(*` や `*)` がある場合、Kitは内容の変化を避けるため保存エラーとします。URL中の該当文字は必要に応じてパーセントエンコードします。
 
-- `Description-BEGIN` と `Description-END` の間の内容を説明文として扱います。
-- 改行を含めて保持します。
-- 改行コードの正規化はパーサ側で行います。
-- `Description-BEGIN` と `Description-END` は単独行でのみ有効です。
-- 実装上は、前後の空白を除いた行全体が `Description-BEGIN` または `Description-END` の場合だけタグとして扱うことを推奨します。
-- 説明文ブロック内はキー解析しません。
-- 説明文ブロックは、直前の `Script-ID` のレコードに属します。
-- 説明文ブロックは 1 レコードにつき 1 個までです。
-- 配布ページ側の `Description` は無視します。
+アプリ側の取得指定は、省略・空配列ならX値を保持せず、完全なキー名の配列なら指定分だけ、`["X-"]` なら全Xタグを取得します。ファイルに書くキーには作成者IDと項目名を含めます。編集時は取得対象外のXタグや未知項目も保全します。
 
-次の行は終端タグです。
+詳細とAPI使用例は [独自拡張タグ仕様](https://github.com/Yamonov/SCRIPTMETAKit/blob/2.1.1/docs/CustomMetadataFields.md) を参照してください。
 
-```text
+## AppleScriptの記述例
+
+```applescript
+(*
+SCRIPTMETA-BEGIN
+Script-ID=org.example.list-documents
+Meta-Default-language=ja
+Name=開いている書類を一覧表示
+Name[en]=List Open Documents
+Author=Example Team
+Version=1.0.0
+Tags=documents,utility
+X-org.example-Group=Documents
+Description-BEGIN
+[ja]開いている書類の名前を一覧表示します。
+[en]Lists the names of open documents.
 Description-END
-   Description-END
-Description-END
+SCRIPTMETA-END
+*)
 ```
 
-前後に空白があっても、空白を除いた行全体が `Description-END` であれば終端タグです。
+## 作成・編集後の確認
 
-次の行は終端タグではなく、説明文として扱います。
+Kitの解析・検証APIで、Script-ID、素のName、既定言語、言語別の内容、Tags、X値を確認します。構文に関する診断がある場合は修正し、保存時のエラーも確認します。
+
+既存ファイルを編集した場合は、依頼対象外の内容とスクリプト本体が保全されていることを確認します。外部変更の検知とバックアップにはKitの編集セッションと条件付き保存を利用できます。
+
+旧1.xでは素のNameが使われ、Descriptionの言語ラベルも本文に含まれます。2.1ではアプリから渡された優先言語に従い、各項目の表示値を選びます。OSの優先言語の取得とKitへの通知は利用アプリが担当します。
+
+この文書の `jsx` と `applescript` の完全な例は、テストでKitに読み込ませ、`ja`・`en`・`fr` の指定ごとに保存前後の内容を検証しています。
+
+## 配布先の記述例
+
+ここからは、更新確認に対応するための補足です。次の例では、スクリプト本体のバージョンが `1.0.0`、配布先のバージョンが `1.1.0` です。公開するときは、識別子と URL を実際の値に置き換えてください。
+
+### スクリプト本体
+
+```jsx
+/*
+SCRIPTMETA-BEGIN
+Script-ID=org.example.export-images
+Name=選択した画像を書き出す
+Version=1.0.0
+Target-App=Illustrator
+Meta-URL=https://github.com/example/scripts/tree/main/Illustrator
+SCRIPTMETA-END
+*/
+```
+
+### 配布先の SCRIPTMETA.txt
 
 ```text
-■ Description-END
-Description-END です
-本文 Description-END
+SCRIPTMETA-DIST-BEGIN
+Script-ID=org.example.export-images
+Version=1.1.0
+Latest-Page-URL=https://github.com/example/scripts/blob/main/Illustrator/ExportImages.jsx
+SCRIPTMETA-DIST-END
 ```
 
-`Description-END` を本文中に書きたい場合のエスケープ形式は仕様に含めません。必要な場合は、上の例のように別の文字を付けてください。
+この例の `Meta-URL` は GitHub のディレクトリを指します。更新確認用の `SCRIPTMETA.txt` は、そのディレクトリの直下に置きます。配布するスクリプトが複数あるときは、スクリプトごとに同じ形式の配布ブロックを追加し、それぞれの本体と `Script-ID` を一致させます。
 
-## 7. Version
+- `Version` は配布中のバージョンです。Kit は `Latest-Version` も読み取ります。両方がある場合は `Version` を優先します。
+- `Latest-Page-URL` は利用者が開く配布ページの URL です。
+- `Latest-URL` は配布情報の参照先を別のページに移す場合に指定します。更新確認時にはこの参照先をたどります。
 
-`Version` は、Update Profile の script 側では必須です。配布ページ側では、最新版を直接示すレコードで必須です。
+ローカルの一覧で名前や説明だけを使う場合は、スクリプト本体から `Meta-URL` を省略できます。
 
-Local Subset では推奨です。
-
-バージョンは `.` 区切りの整数列を基本とします。
-
-例:
-
-```text
-1
-1.5
-1.5.2
-1.5.2.1
-```
-
-クライアント実装では、`v1.2.3` のような表記から数値部分を取り出して比較しても構いません。
-
-## 8. Meta-URL
-
-`Meta-URL` は、Update Profile の script 側で必須です。
-
-そのスクリプトが最初に見に行く SCRIPTMETA 情報ページ URL を指定します。
-
-`Meta-URL` には、note、Qiita、gist、GitHub リポジトリ、GitHub ディレクトリなどの URL を指定できます。
-
-Local Subset では `Meta-URL` を書かないでください。
-
-## 9. Gist と GitHub
-
-gist を使う場合は、`SCRIPTMETA.txt` を作成してそこに配布ページ側の情報を記述してください。クライアントはこのテキストファイルを優先して探します。
-
-GitHub リポジトリ全体を配布ページとして使う場合は、repo 直下に `SCRIPTMETA.txt` を置くことを推奨します。GitHub リポジトリでは、更新判定の正本は `SCRIPTMETA.txt` とします。Releases や README の本文は、更新判定の正本としては扱いません。
-
-GitHub の特定ディレクトリを配布ページとして使う場合は、そのディレクトリ内に `SCRIPTMETA.txt` を置いてください。`Meta-URL` には GitHub のディレクトリ表示 URL を指定します。
-
-例:
-
-```text
-Meta-URL=https://github.com/Yamonov/Iwashiya_Scripts/tree/main/Illustrator
-```
-
-この場合、利用者が `Meta-URL` を開くと `Illustrator` ディレクトリが表示され、そこから JSX を選択して確認やダウンロードができます。クライアントは更新判定のために、同じディレクトリ内の `SCRIPTMETA.txt` を raw テキストとして取得します。
-
-運用サンプル:
-
-[Yamonov/Iwashiya_Scripts](https://github.com/Yamonov/Iwashiya_Scripts/) では、リポジトリ直下をスクリプト集の入口にし、`Photoshop`、`Illustrator` などのアプリ別ディレクトリに JSX と `SCRIPTMETA.txt` を置く構成を想定します。
-
-この構成では、script 側の `Meta-URL` はリポジトリ直下ではなく、対応するアプリ別ディレクトリを指定します。
-
-```text
-Meta-URL=https://github.com/Yamonov/Iwashiya_Scripts/tree/main/Photoshop
-Meta-URL=https://github.com/Yamonov/Iwashiya_Scripts/tree/main/Illustrator
-```
-
-クライアントは、それぞれ次の raw テキストを更新判定の正本として取得します。
-
-```text
-https://raw.githubusercontent.com/Yamonov/Iwashiya_Scripts/main/Photoshop/SCRIPTMETA.txt
-https://raw.githubusercontent.com/Yamonov/Iwashiya_Scripts/main/Illustrator/SCRIPTMETA.txt
-```
-
-`https://github.com/Yamonov/Iwashiya_Scripts/tree/main` のような親ディレクトリ URL は、人が一覧を見るための入口としては使えますが、各ディレクトリ内の `SCRIPTMETA.txt` を自動探索する URL としては扱いません。
-
-## 10. 配布ページタグの互換ルール
-
-配布ページ側は、v1.2 以降では `SCRIPTMETA-DIST-BEGIN` と `SCRIPTMETA-DIST-END` を使います。
-
-v1.1 仕様との互換のため、クライアントは旧形式の `SCRIPTMETA-BEGIN` と `SCRIPTMETA-END` も配布ページ側の候補として扱って構いません。ただし旧形式は非推奨です。
-
-同一ページに複数のメタブロックがある場合、クライアントは次の優先順位で配布ページ用ブロックを選びます。
-
-1. `SCRIPTMETA-DIST-BEGIN` / `SCRIPTMETA-DIST-END` で囲まれたブロック
-2. 旧 `SCRIPTMETA-BEGIN` / `SCRIPTMETA-END` のうち、`Meta-URL` を含まないブロック
-
-旧形式ブロックの中で `Meta-URL` を含むものは、script 本体由来のブロックとみなして配布ページ判定から除外します。
-
-## 11. 記述ルール
-
-SCRIPTMETA は次のルールで記述します。
-
-- `Key=Value` 形式
-- 区切りは最初の `=` のみ
-- UTF-8 テキストを推奨
-- 空行は無視
-- 不明キーは無視可能
-- 複数行の値は禁止
-- ただし説明文は `Description-BEGIN` と `Description-END` のブロック形式で記述可能
-- HTML の見た目、文字サイズ、色、CSS による表示状態では判定しない
-- 取得できた本文テキストだけを対象にする
-
-## 12. キー一覧
-
-| Key | Update Profile script側 | Local Subset | 配布ページ側 | 説明 |
-|-----|--------------------------|--------------|--------------|------|
-| Script-ID | 必須 | 必須 | 必須 | スクリプト識別子。全配布者の中で一意を強く目指す |
-| Version | 必須 | 推奨 | 最新版ページで必須 | バージョン比較に使う |
-| Meta-URL | 必須 | 書かない | - | 最初に参照する SCRIPTMETA 情報ページ |
-| Latest-URL | - | - | 旧版ページで必須 | 次に参照する SCRIPTMETA 情報ページ |
-| Description | 推奨 | 推奨 | 無視 | スクリプト説明文 |
-| Target-App | 推奨 | 推奨 | 無視 | 対象アプリ |
-| Min-Target-Version | 任意 | - | 無視 | 動作対象バージョン |
-| Release-Date | 任意 | 任意 | 無視 | リリース日 |
-| Name | 任意 | 任意 | 無視 | 表示名。識別には使わない |
-| Author | 推奨。パスワードありで必須 | 任意。パスワードありで必須 | 無視 | 作者名。識別には使わない |
-| Edit-Password-SHA256 | 任意 | 任意 | 無視 | 編集UI用のパスワードハッシュ。更新確認には使わない |
-
-## 13. AI向け要点
-
-SCRIPTMETA を扱うプログラムを書く場合は、次を守ってください。
-
-- script 側は `SCRIPTMETA-BEGIN` と `SCRIPTMETA-END` を使います。
-- 配布ページ側は `SCRIPTMETA-DIST-BEGIN` と `SCRIPTMETA-DIST-END` を優先します。
-- Update Profile の script 側では、`Script-ID`、`Version`、`Meta-URL` を必須とします。
-- Local Subset では、`Script-ID` だけを必須とします。
-- Local Subset では `Meta-URL` を書かない前提です。
-- 更新確認対象にするのは、少なくとも `Version` と `Meta-URL` を持つ script 項目です。
-- `Script-ID` は Update Profile でも Local Subset でも必須で、全配布者の中で一意になることを強く目指します。
-- `Name` は任意の表示名で、識別には使いません。
-- `Author` は作者名で、Update Profile では推奨、Local Subset では任意です。
-- `Edit-Password-SHA256` がある場合は `Author` を必須とし、値は `<salt>:<sha256>` 形式で扱います。
-- `Edit-Password-SHA256` は編集UI用の確認タグで、更新確認や作者証明には使いません。
-- `Description` は `Description-BEGIN` と `Description-END` の間を改行込みで保持します。
-- `Description` 内ではキー解析をしてはいけません。
-- `Description-END` は、前後の空白を除いた行全体が `Description-END` の場合だけ終端タグです。
-- `■ Description-END` は終端タグではありません。
-- 配布ページ側の `Description` は無視します。
-- `Version` と `Latest-URL` が両方ある配布レコードでは、`Latest-URL` を優先します。
-- `Latest-URL` は配布ファイルではなく、次に参照する SCRIPTMETA 情報ページです。
-- `Latest-URL` の追跡では循環参照を検出し、追跡回数に上限を設けてください。
-- gist、GitHub リポジトリ、GitHub ディレクトリでは、`SCRIPTMETA.txt` を優先してください。
-- 自動ダウンロードや自動インストールは行ってはいけません。
-
-AIに指示してパースプログラムを組むときは、「SCRIPTMETA_AI_IMPLEMENTATION_GUIDE.md」を指示書として使用してください。
+[仕様の目次](README.md) · [旧版の配布仕様を含む v1.4 文書](legacy/1.4/SCRIPTMETA.md)
